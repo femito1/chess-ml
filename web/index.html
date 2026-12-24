@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-sikemux-raw>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Material · Chess piece values</title>
+  <!-- css -->
+</head>
+<body>
+  <!-- pieces -->
+  <header class="mast">
+    <div class="wrap bar">
+      <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 34 34"><path d="M5 28h24v3H5zm2-4 4-3 1-6 4-3-3 1-4 5-5-3 5-7 5-2 4-5 1 5c7 3 9 8 8 18Z" fill="currentColor"/><circle cx="13" cy="10" r="1.25" fill="#135547"/></svg></span>Material</div>
+      <nav aria-label="Sections"><button id="reviewTab" aria-pressed="true">Game review</button><button id="studyTab" aria-pressed="false">Findings</button></nav>
+      <button id="import" class="primary"><span data-icon="upload"></span> Import game</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="review" aria-label="Game review">
+      <div class="titlebar">
+        <div class="match">
+          <div class="chooser">
+            <h1 id="matchTitle"></h1><span data-icon="down"></span>
+            <select id="games" aria-label="Choose game"></select>
+          </div>
+          <div id="matchMeta" class="muted"></div>
+        </div>
+        <div class="tools">
+          <button id="numbers" aria-pressed="true"><span class="switch"></span> Values</button>
+          <button id="flip" title="Flip board" aria-label="Flip board"><span data-icon="flip"></span></button>
+          <button id="branch" aria-pressed="false" title="Play a variation"><span data-icon="branch"></span><span id="branchLabel">Try moves</span></button>
+        </div>
+      </div>
+      <div class="work">
+        <div class="left">
+          <div id="board" aria-label="Chessboard. Choose a piece to follow it."></div>
+          <div class="transport">
+            <div class="playButtons">
+              <button id="home" aria-label="Start position" title="Start (Home)"><span data-icon="home"></span></button>
+              <button id="prev" aria-label="Previous move" title="Previous (←)"><span data-icon="prev"></span></button>
+              <button id="play" aria-label="Play" title="Play or pause (Space)"></button>
+              <button id="next" aria-label="Next move" title="Next (→)"><span data-icon="next"></span></button>
+              <button id="end" aria-label="Last move" title="Last (End)"><span data-icon="end"></span></button>
+            </div>
+            <div id="move" aria-live="polite"></div>
+          </div>
+          <input id="scrub" type="range" min="0" value="0" aria-label="Game timeline">
+          <div class="status"><span id="turn"></span><span id="phase"></span></div>
+          <p id="branchHelp" hidden></p>
+        </div>
+        <aside class="panel">
+          <div class="tabs" aria-label="Analysis views">
+            <button aria-pressed="true" data-view="piece">Piece</button>
+            <button aria-pressed="false" data-view="position">All pieces</button>
+            <button aria-pressed="false" data-view="moves">Moves</button>
+          </div>
+          <div id="piece">
+            <div id="focus"></div>
+            <div id="curve"></div>
+            <div id="highlight"></div>
+            <div id="why"></div>
+          </div>
+          <div id="position" hidden></div>
+          <div id="moves" hidden></div>
+        </aside>
+      </div>
+      <div class="hints"><span>Select a piece to track it. Use ← and → to step through the game.</span><button id="learn">How to read values <span data-icon="forward"></span></button></div>
+    </section>
+    <section id="findings" hidden></section>
+  </main>
+  <dialog id="importDialog">
+    <form id="importForm">
+      <button type="button" class="close" aria-label="Close" data-close><span data-icon="close"></span></button>
+      <h2>Import a game</h2>
+      <p>Paste a PGN, a FEN position, or a Chess Coach JSON record with a PGN. Your games stay in this tab.</p>
+      <textarea id="source" autofocus spellcheck="false" aria-label="Game or position" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 …"></textarea>
+      <p id="error" role="alert" hidden></p>
+      <div class="dialogActions">
+        <button id="browse" type="button"><span data-icon="file"></span> Open file</button>
+        <input type="file" id="file" accept=".pgn,.fen,.txt,.json" hidden>
+        <button class="primary">Review <span data-icon="forward"></span></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="about">
+    <button class="close" aria-label="Close" data-close><span data-icon="close"></span></button>
+    <h2>Reading a piece value</h2>
+    <p>One unit equals the average pawn contribution in the current phase. The line tracks the same physical piece, even if a pawn promotes. Select a point to return to that position.</p>
+    <p>The model adds the effects of activity, structure and threats to a fitted starting value. A pair bonus is split between both pieces. The king gets positional adjustments only. A negative number is possible when the penalties exceed the starting value.</p>
+    <p>Moves can change the phase, the weights and the size of the pawn unit. The band around the line shows approximate 95% uncertainty in the fitted weights. Tactical errors and missed combinations can be much larger. In a check against Stockfish 16, the values ranked two like pieces the same way about 59% of the time, where guessing gives 50%.</p>
+    <p>The study uses rated blitz and rapid games from ply 10 onward. Early opening moves, rare promotions and composed positions deserve caution. The estimate cannot tell you whether to trade.</p>
+    <button class="primary" id="toFindings">See the study</button>
+  </dialog>
+  <dialog id="promote">
+    <h2>Promote to</h2><div class="dialogActions"></div>
+    <button class="close" aria-label="Cancel promotion" data-close><span data-icon="close"></span></button>
+  </dialog>
+  <!-- notices -->
+  <!-- js -->
+</body>
+</html>

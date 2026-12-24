@@ -1,4 +1,5 @@
 """Reproducible, stratified byte ranges from Lichess's public CC0 pzstd files."""
+import argparse
 import hashlib
 import json
 import random
@@ -15,16 +16,15 @@ ARCHIVES = {
     "2025-09": (28_334_624_323, 16),
     "2026-01": (30_661_381_578, 24),
 }
-RAW = Path("data/raw")
-MANIFEST = Path("results/sources.json")
+REPLICATION = {"2026-05": (29_689_176_290, 24)}
 MARKER = b"P*M\x18\x04\x00\x00\x00"
 FRAME = 32 * 1024**2
 WINDOW = 15 * 1024**2
 
 
-def windows():
+def windows(archives=ARCHIVES):
     rng = random.Random(314159)
-    for month, (total, count) in ARCHIVES.items():
+    for month, (total, count) in archives.items():
         for i in range(count):
             start = rng.randrange(total * i // count, total * (i+1) // count - WINDOW)
             yield f"{month}-{i:02}", start, total
@@ -64,11 +64,16 @@ def download(name, start, total):
 
 
 def main():
-    RAW.mkdir(parents=True, exist_ok=True)
-    MANIFEST.parent.mkdir(exist_ok=True)
-    sources = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-    for name, start, total in windows():
-        path = RAW / f"{name}.zst"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--replication", action="store_true", help="Download the separate May 2026 sample")
+    replication = parser.parse_args().replication
+    raw = Path("data/replication" if replication else "data/raw")
+    manifest = Path("results/replication-sources.json" if replication else "results/sources.json")
+    raw.mkdir(parents=True, exist_ok=True)
+    manifest.parent.mkdir(exist_ok=True)
+    sources = json.loads(manifest.read_text()) if manifest.exists() else {}
+    for name, start, total in windows(REPLICATION if replication else ARCHIVES):
+        path = raw / f"{name}.zst"
         if name in sources and path.exists():
             if hashlib.sha256(path.read_bytes()).hexdigest() == sources[name]["sha256"]:
                 continue
@@ -80,9 +85,9 @@ def main():
         temp.write_bytes(pair)
         temp.replace(path)
         sources[name] = entry
-        temp = MANIFEST.with_suffix(".tmp")
+        temp = manifest.with_suffix(".tmp")
         temp.write_text(json.dumps(sources, indent=2) + "\n")
-        temp.replace(MANIFEST)
+        temp.replace(manifest)
         print(name, pos, len(pair), flush=True)
 
 
