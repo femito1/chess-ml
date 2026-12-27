@@ -10,14 +10,17 @@ const { material, position, training } = load('study')
 const test = load('test')
 const later = load('replication')
 const engine = load('replication-engine')
-const matched = load('matched')
+const census = load('census')
 const games = ['strategy', 'short', 'promotion'].map(file => read('examples/' + file + '.pgn'))
 const data = { model: { featureNames, context }, material, position, training, games,
   test: { quiet: test.quiet, held: test.held },
   later: { quiet: later.quiet, lead: later.quietCalibration.lead[1][1] },
   engine: { all: engine.checks.all, quiet: engine.checks.quiet, stability: engine.checks.engineStability,
     pawn: engine.roles.pawn.match },
-  matched: { train: matched.balancedTrain.corrected, later: later.balanced.corrected } }
+  census: { games: census.games, quietness: census.quietness, recentGames: census.recentGames, overall: census.original.overall,
+    stages: census.original.stages, scores: census.original.score, rules: census.rules,
+    matched: census.primary.stages, change: census.primary.bonferroni,
+    recent: { change: census.recent.primary.change, se: census.recent.primary.changeSE } } }
 const script = await build({
   entryPoints: ['web/main.js'], bundle: true, write: false, minify: true,
   format: 'iife', target: 'es2022', define: { STUDY: JSON.stringify(data) },

@@ -17,6 +17,15 @@ ARCHIVES = {
     "2026-01": (30_661_381_578, 24),
 }
 REPLICATION = {"2026-05": (29_689_176_290, 24)}
+# The recent check of the large census. See study/census.py.
+RECENT = {
+    "2026-06": (28_241_946_492, 20),
+    "2026-07": (29_051_046_504, 20),
+    "2026-08": (30_145_862_359, 20),
+    "2026-09": (29_224_520_887, 20),
+    "2026-10": (30_982_323_881, 20),
+    "2026-11": (30_885_485_643, 20),
+}
 MARKER = b"P*M\x18\x04\x00\x00\x00"
 FRAME = 32 * 1024**2
 WINDOW = 15 * 1024**2
@@ -66,13 +75,19 @@ def download(name, start, total):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--replication", action="store_true", help="Download the separate May 2026 sample")
-    replication = parser.parse_args().replication
-    raw = Path("data/replication" if replication else "data/raw")
-    manifest = Path("results/replication-sources.json" if replication else "results/sources.json")
+    parser.add_argument("--recent", action="store_true", help="Download the 2026 check for the census")
+    args = parser.parse_args()
+    if args.recent:
+        archives, folder, file = RECENT, "data/recent", "results/recent-sources.json"
+    elif args.replication:
+        archives, folder, file = REPLICATION, "data/replication", "results/replication-sources.json"
+    else:
+        archives, folder, file = ARCHIVES, "data/raw", "results/sources.json"
+    raw, manifest = Path(folder), Path(file)
     raw.mkdir(parents=True, exist_ok=True)
     manifest.parent.mkdir(exist_ok=True)
     sources = json.loads(manifest.read_text()) if manifest.exists() else {}
-    for name, start, total in windows(REPLICATION if replication else ARCHIVES):
+    for name, start, total in windows(archives):
         path = raw / f"{name}.zst"
         if name in sources and path.exists():
             if hashlib.sha256(path.read_bytes()).hexdigest() == sources[name]["sha256"]:

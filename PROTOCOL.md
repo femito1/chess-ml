@@ -68,3 +68,81 @@ Frozen file `results/reviewer.json` has SHA-256 `c2155108592725911da683684c923f8
 ### Outcome in May 2026
 
 The refinement met the adoption rule: log loss improved by 0.00021 ± 0.00006 on quiet boards and 0.00023 ± 0.00005 on all boards (95% intervals). The score correction added 0.00061 ± 0.00010 and 0.00050 ± 0.00007. On 49,016 quiet middle positions with a 2–3 point lead the leading side scored 69.88%, against forecasts of 66.89% (original), 66.93% (refined) and 69.34% (calibrated). The engine rule was not met. The refined reviewer's agreement with Stockfish changed by −0.47 ± 0.55 points on all pairs and −0.78 ± 0.71 on quiet pairs, so no better ranking is claimed. With the sampling correction the primary knight contrast was +0.07 ± 0.80 pawns, which establishes neither a rise nor a fall.
+
+## Large census, written before extracting any of its games
+
+The earlier follow-up left the knight contrast at +0.07 ± 0.80 pawns, too wide to exclude either a rise or a fall. This stage asks the same questions with about 20 times as many games. It estimates and does not tune the reviewer.
+
+### Data
+
+- **Main set.** Twelve months not used before: February, April, June, August, October and December 2024, and February, March, April, June, July and August 2025. Source: the Lichess organisation's own copy of its rated games on Hugging Face. In each month draw half of the files (one of every consecutive pair) and spread 300 runs of ten consecutive row groups (10,000 games each) evenly over them with a seeded random offset. That is 36 million games before the original filters and an expected 20 million after.
+- **Recent set.** 120 windows from June to November 2026, taken from the original Lichess archives as before. It checks whether the main answer still holds. It is analysed separately.
+- Game filters and piece counting are unchanged. `study/replay` replays games in Rust. It reproduced all 4,602,874 rows of the 128 existing windows exactly.
+
+### Sampling at matched timing
+
+Keep each quiet nonfinal position with a fixed probability that depends only on ply and stage: 1/2 early and late, 1/6 middle at plies 35–60, and 1/8 elsewhere from 31 to 80. The draw is a hash of game and ply. Weight by the inverse probability, then give all stages the same ply distribution. The duration of a stage no longer enters, so the earlier duration correction is unnecessary. A pilot on the already used 2025 training windows reduced the knight standard error from 0.255 to 0.105. Those estimates are not part of the new evidence.
+
+### Estimates
+
+1. **Primary.** Late minus early rate, in pawns, for knight, bishop, rook and queen at plies 35–60 with exact ply balance and the same curve family. Fit each month separately and average the twelve months equally.
+2. Overall rates and rates within each stage using the original design (one random position per game and stage, quiet boards), again averaged over months.
+3. Expected score gained by each piece in each stage, both designs.
+4. The 21 positional rules in each stage, fitted without a penalty on every third run of games.
+5. Descriptive: overall rates by speed and by 400-point rating band.
+
+### Uncertainty
+
+Compute (a) the game-clustered standard error and (b) the standard error from the spread of the twelve monthly estimates with a t distribution on 11 degrees of freedom. Report the wider 95% interval. For the primary contrasts also compute a standard error clustered by player across all months, and use it if it is widest. The four primary verdicts use Bonferroni intervals. The rules use the 63-test cutoff from the original study.
+
+### Verdicts, fixed now
+
+A primary contrast is checked against 15 variants: exact ply with speed and 200-point rating band; plies 31–40, 41–50 and 51–60 alone; at least four plies since a capture; stages defined by the smaller side's pieces (5 or more, 2 or fewer); no promotion so far; conventional lead of at most 3; curve scales multiplied by 0.7 and 1.5; no clock controls; ratings above and below a mean of 1700; blitz and rapid alone.
+
+- **Rises** or **falls**: the primary Bonferroni interval excludes zero, and all 15 variants have the same sign.
+- **Leans** up or down: the primary interval excludes zero but one or more variants disagree in sign. Name them.
+- **No material change**: the primary interval lies within ±0.25 pawns for knight and bishop, ±0.40 for rook and ±0.80 for queen (about 8% of each piece's value). This can hold together with a rise or a fall, and is then called small.
+- Otherwise **unresolved**.
+
+Report every variant, including an audit without time forfeits, which conditions on how the game ended and does not enter the verdict. None of this identifies the effect of making a particular trade.
+
+### Deviation during extraction, before any October 2024 result
+
+The Hugging Face copy numbers every October 2024 move one ply late (`0... d4`, `1. d6`), so the first runs of that month were rejected by the format check. `study/census_fetch.py` renumbers that exact pattern and still checks every move for legality. Eight sampled games then matched lichess.org's own export exactly, and all 257 checkmates in one block had the recorded winner. No estimate had been read when this was changed. A run is now refused if fewer than 40% of its games are accepted.
+
+### Numerical note, before any census estimate was read
+
+One cross-check (lead of at most 3, June 2025) stopped short of the optimizer's tolerance when started from the primary fit. `study/census.py` now retries from the ordinary start and then a distant one, with the same tolerance. An estimate that does not meet it is still refused. The analysis also skips plies it never uses and saves after every contrast. Both changes gave the same numbers as before on finished data.
+
+### Outcome of the large census
+
+The twelve months gave 19,876,208 accepted games. The overall rates use 17,553,889 of them, and 11,534,848 supply early or late positions to the primary contrast. With the middle stage, the primary fits use 15,976,546 games from 2,323,912 players. The recent set gave 1,901,857 accepted games, 1,677,350 and 1,098,449 for the same two uses. The twelve months were combined only after every month was saved, and no estimate was read before that.
+
+Late minus early, in pawns, plies 35–60. ± is the Bonferroni interval. The player-clustered and game-clustered errors agree within 0.3%. The spread between months gave narrower intervals.
+
+| | Change | Verdict |
+|---|---|---|
+| Knight | +0.47 ± 0.06 | **Rises.** All 15 variants agree. |
+| Bishop | +0.12 ± 0.06 | **Leans up, small.** At least four plies since a capture gives −0.07 ± 0.07. |
+| Rook | +0.95 ± 0.10 | **Rises.** All 15 variants agree. |
+| Queen | +0.52 ± 0.30 | **Leans up.** At least four plies since a capture gives −0.02 ± 0.37. |
+
+The recent set gave +0.58 ± 0.15, +0.20 ± 0.16, +1.04 ± 0.24 and +0.98 ± 0.68 (ordinary 95% intervals clustered by game). The report lists every variant.
+
+Changes to the code during fitting, none of which changes a method: large arrays moved from memory to temporary files, and the player-clustered error was computed in smaller pieces. The new code reproduced finished fits of July 2025 to within 1e-14, and the player error of two months exactly.
+
+### Recheck of the census, and a check added after seeing the results
+
+A recheck after the fits reproduced the pooled numbers and the verdicts. It changed no estimate. It also refitted February 2024 with only positions at least eight plies after a capture and found a much smaller rise. We then ran that for all twelve months with `python -m study.census quiet`. This check was chosen after the results were known, so it is exploratory and does not alter the verdicts above. It does limit what they mean. Changes at matched ply, 95% intervals:
+
+| Since the last capture or promotion | Knight | Bishop | Rook | Queen |
+|---|---|---|---|---|
+| 1–3 half-moves | +0.66 ± 0.05 | +0.30 ± 0.05 | +1.27 ± 0.08 | +0.97 ± 0.23 |
+| 4–7 | +0.47 ± 0.06 | +0.07 ± 0.07 | +0.83 ± 0.10 | +0.29 ± 0.40 |
+| 8 or more | +0.08 ± 0.11 | −0.31 ± 0.12 | +0.12 ± 0.20 | −0.62 ± 0.59 |
+| 12 or more, part of the row above | −0.09 ± 0.24 | −0.46 ± 0.25 | −0.23 ± 0.44 | −1.04 ± 0.99 |
+| All, balanced on this time too, with 12 or more as one group | +0.54 ± 0.05 | +0.16 ± 0.05 | +0.99 ± 0.08 | +0.56 ± 0.23 |
+
+The verdicts "rises" for the knight and rook therefore describe the matched positions as a whole. In settled positions neither rise is clear, although the intervals still allow a small one.
+
+The recheck also led to these fixes. New downloads are compared with the committed source list, record files with the wrong number of games are refused, and 2026 games with a `FEN` or `Variant` tag are refused as in the original sampler. None of the 120 windows of 2026 has either tag. The copy used for the main set holds standard games only, and none of its replayed games had an illegal move. The list of sources is unchanged.

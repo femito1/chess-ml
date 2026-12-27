@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 430" width="860" height="430" role="img" aria-labelledby="t d" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title id="t">Chess piece values measured from game results, against the textbook values</title>
+<desc id="d">Knight: textbook 3, measured 2.99; Bishop: textbook 3, measured 3.20; Rook: textbook 5, measured 4.98; Queen: textbook 9, measured 10.41</desc>
+<rect width="860" height="430" rx="10" fill="#fffefa"/>
+<text x="28" y="42" font-size="22" font-weight="700" fill="#172f2b">The queen is worth more than the textbook says</text>
+<text x="28" y="67" font-size="14" fill="#576a64">Value in pawns, measured from the results of 17.6 million Lichess blitz and rapid games</text>
+<rect x="28" y="85" width="12" height="12" rx="3" fill="#a9b5ae"/><text x="46" y="96" font-size="13" fill="#576a64">Textbook</text>
+<rect x="122" y="85" width="12" height="12" rx="3" fill="#13725b"/><text x="140" y="96" font-size="13" fill="#576a64">Measured</text>
+<text x="106" y="150" font-size="16" font-weight="600" text-anchor="end" fill="#172f2b">Knight</text>
+<path d="M120 122h170.0a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-170.0z" fill="#a9b5ae"/>
+<path d="M120 144h169.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-169.6z" fill="#13725b"/>
+<text x="303" y="137" font-size="13" fill="#576a64">3</text>
+<text x="302.6" y="162" font-size="16" font-weight="700" fill="#172f2b">2.99</text>
+<text x="106" y="222" font-size="16" font-weight="600" text-anchor="end" fill="#172f2b">Bishop</text>
+<path d="M120 194h170.0a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-170.0z" fill="#a9b5ae"/>
+<path d="M120 216h181.4a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-181.4z" fill="#13725b"/>
+<text x="303" y="209" font-size="13" fill="#576a64">3</text>
+<text x="314.4" y="234" font-size="16" font-weight="700" fill="#172f2b">3.20</text>
+<text x="106" y="294" font-size="16" font-weight="600" text-anchor="end" fill="#172f2b">Rook</text>
+<path d="M120 266h286.0a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-286.0z" fill="#a9b5ae"/>
+<path d="M120 288h284.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-284.6z" fill="#13725b"/>
+<text x="419" y="281" font-size="13" fill="#576a64">5</text>
+<text x="417.6" y="306" font-size="16" font-weight="700" fill="#172f2b">4.98</text>
+<text x="106" y="366" font-size="16" font-weight="600" text-anchor="end" fill="#172f2b">Queen</text>
+<path d="M120 338h518.0a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-518.0z" fill="#a9b5ae"/>
+<path d="M120 360h600.0a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-600.0z" fill="#13725b"/>
+<text x="651" y="353" font-size="13" fill="#576a64">9</text>
+<text x="733.0" y="378" font-size="16" font-weight="700" fill="#172f2b">10.41</text>
+<line x1="120" x2="120" y1="114" y2="392" stroke="#d8dfd8"/>
+<text x="28" y="415" font-size="12" fill="#576a64">Quiet positions, players rated 1000–2499. The pawn is fixed at 1. 95% margins are ±0.04 or smaller.</text></svg>

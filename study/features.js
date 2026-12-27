@@ -1,12 +1,16 @@
 import { hash } from 'node:crypto'
-import { mkdirSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { mkdirSync, existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { gzipSync, gunzipSync } from 'node:zlib'
 import { Chess, fen, ROLES } from 'chessops'
 import { current, fingerprint, sources } from './sample.js'
 import { describe, refinedNames } from '../lib/features.js'
 
 mkdirSync('data/features', { recursive: true })
-for (const id of Object.keys(sources())) {
+// The census writes its own snapshot files, one run in three. `--census 2024-02` selects a month.
+const census = process.argv.indexOf('--census') + 1
+const ids = census ? readdirSync('data/sample').filter(f => f.startsWith(process.argv[census] + '-') && /-\d{3}\.version$/.test(f))
+  .sort().map(f => f.replace('.version', '')) : Object.keys(sources())
+for (const id of ids) {
   const file = 'data/sample/' + id + '.tsv.gz', out = 'data/features/' + id
   if (!existsSync(file)) continue
   const version = fingerprint(readFileSync('data/sample/' + id + '.version', 'utf8'),

@@ -1,52 +1,67 @@
 # What is a chess piece worth?
 
-This study estimates exchange rates from the results of rated Lichess blitz and rapid games. Its offline reviewer follows individual pieces through a game and shows which features changed their estimated values.
+Every beginner learns the same values: knight 3, bishop 3, rook 5, queen 9. This project measures them from the results of 17.6 million rated Lichess games, without asking an engine.
 
-Read the [results](REPORT.md) and the [method and decision rules](PROTOCOL.md).
+![Measured piece values against the textbook ones](docs/values.svg)
 
-## Open the reviewer
+| Pawn | Knight | Bishop | Rook | Queen |
+|---|---|---|---|---|
+| 1 | 2.99 ± 0.01 | 3.20 ± 0.01 | 4.98 ± 0.02 | 10.41 ± 0.04 |
 
-The repository includes the fitted weights and study results. With Node 22.22, run these commands from the repository root.
+± is a 95% interval. It covers chance only, not the choice of model or positions.
+
+## What came out
+
+- **The textbook values hold up, except for the queen.** She is worth almost a pawn and a half more.
+- **An extra pawn matters about three times as much late in the game.** It adds 4.6 percentage points to the expected score early and 15.4 late.
+- **Lower-rated games put a higher price on the queen.** She is worth 11.3 pawns at 1000–1399 and 9.4 at 2200 and above.
+- **Pieces have no general trend in pawns as the board empties.** At the same move number, knights and rooks are worth more late on average. After eight half-moves without a capture or promotion, neither shows a clear rise.
+
+These are averages for human blitz and rapid play. They do not say what a particular trade will cause. The [full report](REPORT.md) has every table, cross-check and caution.
+
+## How it works
+
+1. **Data.** 36 million rated games from 12 months, filtered to blitz and rapid between players rated 1000–2499. A small Rust program replays every move.
+2. **Positions.** Random quiet positions: no check, and no capture or promotion on the last move.
+3. **Model.** A fractional logistic regression on the result (win 1, draw ½, loss 0):
+
+   ```
+   m = pawns + a·knights + b·bishops + c·rooks + d·queens      White minus Black
+   log-odds of White's score = f(m) + rating gap + clocks + turn + colour
+   ```
+
+   The pawn is fixed at 1, so a, b, c and d come out in pawns. The curve f is learned too. It can only rise, and it flattens for big leads.
+4. **Fitting.** Maximum likelihood with L-BFGS, one fit per month, averaged over the months. Errors are clustered by game and checked against the spread between months.
+
+The rules for the main comparisons were [written down](PROTOCOL.md) before the games were extracted. Checks added later are labelled.
+
+## Try the replay
+
+The repository includes an offline page that follows each piece through a game and shows what changed its estimated value. Treat its numbers for single pieces as a rough guide.
+
+![The replay, following a rook through Capablanca vs Tartakower, 1924](docs/replay.png)
+
+With Node 22:
 
 ```sh
 npm ci
 npm run build
-npm test
 ```
 
-Open `dist/index.html` directly in a browser. It is a single offline file. Import a PGN, FEN or Chess Coach JSON record with a `pgn` or `game.pgn` field. Imports stay in memory in the current tab. Select a piece and use ← and →, the graph or automatic playback. **Try moves** explores a variation. **Back to game** restores your selection and the original line.
+Then open `dist/index.html` in a browser. It is one file and works offline. Import a PGN or FEN, select a piece, and step through with ← and →. **Try moves** explores a variation. Imported games stay in the browser tab.
 
-## Reproduce the analysis
+## Repository
 
-Use Python 3.12 and the same Node installation. Stockfish 16 is needed for the independent checks. Set `STOCKFISH` to its executable path if it is outside your PATH. These commands regenerate the files in `results/`. The archive downloads use byte ranges and verify the stored checksums. Allow several GB of disk space and time for extraction, fitting and search.
+| Path | Contents |
+|---|---|
+| [`REPORT.md`](REPORT.md) | Results, checks and cautions |
+| [`PROTOCOL.md`](PROTOCOL.md) | Method, decision rules and amendments |
+| [`REPRODUCE.md`](REPRODUCE.md) | Commands to rebuild everything from the raw games |
+| `study/` | Sampling, fitting and evaluation in Python, JavaScript and Rust |
+| `results/` | Saved estimates and data sources |
+| `lib/`, `web/` | The replay |
+| `tests/` | JavaScript and Python tests |
 
-```sh
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python -m unittest tests.test_study
-.venv/bin/python -m study.download
-node study/sample.js
-node study/features.js
-.venv/bin/python tests/audit_data.py 2025-01-00
-.venv/bin/python -m study.train
-.venv/bin/python -m study.evaluate
-.venv/bin/python -m study.engine
-.venv/bin/python -m study.matched
-```
+## Credits and licence
 
-The original fit uses January and May 2025, tunes on September 2025 and tests on January 2026. The follow-up fits a second reviewer using the 2025 data, then tests both on May 2026.
-
-```sh
-.venv/bin/python -m study.train --refine
-.venv/bin/python -m study.download --replication
-node study/sample.js --replication
-node study/features.js --replication
-.venv/bin/python tests/audit_data.py 2026-05-00
-.venv/bin/python -m study.evaluate --replication
-.venv/bin/python -m study.engine --replication
-npm run build
-```
-
-Each engine check saves the sampled positions, edits, exclusions and raw scores in a compressed CSV. The raw game archives and intermediate arrays are cached under `data/`. Small floating-point differences across machines can change fitted file hashes.
-
-Game data come from the [Lichess open database](https://database.lichess.org/) under CC0. The page includes chessops and Colin M. L. Burnett's piece artwork under the GPL. [Example game sources](examples/README.md)
+The code is under the [GNU GPL, version 3 or later](LICENSE). Game data come from the [Lichess open database](https://database.lichess.org/) under CC0. The page includes chessops and Colin M. L. Burnett's piece artwork under the GPL. [Example game sources](examples/README.md)
